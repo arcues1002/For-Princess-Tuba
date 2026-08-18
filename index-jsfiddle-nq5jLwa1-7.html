@@ -1,0 +1,2413 @@
+<!DOCTYPE html>
+<html>
+
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JSFiddle nq5jLwa1</title>
+
+  <style>
+    * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --pink: #ff4f91;
+    --hot-pink: #ff2f78;
+    --light-pink: #ffe5ef;
+    --very-light: #fff8fb;
+    --purple: #9b5de5;
+    --text: #5a2940;
+    --green: #20b86b;
+    --red: #ef476f;
+    --shadow: 0 20px 60px rgba(180, 54, 105, 0.20);
+}
+
+body {
+    min-height: 100vh;
+    overflow-x: hidden;
+    background:
+        radial-gradient(circle at 10% 10%, #ffd8e8 0, transparent 30%),
+        radial-gradient(circle at 90% 20%, #ead9ff 0, transparent 30%),
+        linear-gradient(135deg, #fff5fa, #ffeaf3 50%, #f7efff);
+    font-family: "Poppins", sans-serif;
+    color: var(--text);
+}
+
+button,
+input {
+    font-family: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* ---------------- BACKGROUND ---------------- */
+
+.background-hearts::before,
+.background-hearts::after {
+    content: "💗  💕  🌸  💞  🩷  ✨  💘  🌷";
+    position: fixed;
+    left: 0;
+    width: 100%;
+    color: rgba(255, 79, 145, 0.13);
+    font-size: 26px;
+    letter-spacing: 20px;
+    z-index: -1;
+    animation: backgroundFloat 12s linear infinite;
+}
+
+.background-hearts::before {
+    top: 10%;
+}
+
+.background-hearts::after {
+    bottom: 10%;
+    animation-delay: -5s;
+}
+
+@keyframes backgroundFloat {
+    0% {
+        transform: translateX(-20px);
+    }
+    50% {
+        transform: translateX(30px);
+    }
+    100% {
+        transform: translateX(-20px);
+    }
+}
+
+/* ---------------- MAIN ---------------- */
+
+#game {
+    width: 100%;
+    min-height: 100vh;
+    position: relative;
+}
+
+.slide {
+    width: 100%;
+    min-height: 100vh;
+    padding: 80px 18px 35px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.slide.active {
+    display: flex;
+    animation: slideIn 0.65s ease both;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(45px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+}
+
+/* ---------------- CARDS ---------------- */
+
+.card,
+.question-card,
+.letter-page,
+.train-page {
+    width: min(680px, 95vw);
+    background: rgba(255, 255, 255, 0.83);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 35px;
+    box-shadow: var(--shadow);
+    padding: 40px 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.card::before,
+.question-card::before,
+.letter-page::before,
+.train-page::before {
+    content: "";
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: rgba(255, 113, 163, 0.08);
+    top: -80px;
+    right: -80px;
+}
+
+/* ---------------- TEXT ---------------- */
+
+h1 {
+    color: #e93578;
+    font-family: "Baloo 2", cursive;
+    font-size: clamp(32px, 6vw, 48px);
+    line-height: 1.1;
+    margin-bottom: 18px;
+}
+
+h2 {
+    font-family: "Baloo 2", cursive;
+    color: #d93570;
+    font-size: clamp(25px, 5vw, 36px);
+    line-height: 1.25;
+    margin: 25px 0;
+}
+
+p {
+    line-height: 1.8;
+}
+
+.big-emoji {
+    font-size: 50px;
+    margin-bottom: 10px;
+}
+
+.cute-crown {
+    font-size: 65px;
+    margin-bottom: 5px;
+}
+
+.small-text {
+    font-size: 14px;
+    color: #8b6071;
+}
+
+.for-name {
+    margin: 18px 0;
+    font-size: 20px;
+    color: #e93578;
+}
+
+/* ---------------- MUSIC ---------------- */
+
+.music-btn {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 9999;
+    border: 0;
+    padding: 11px 17px;
+    border-radius: 50px;
+    background: rgba(255,255,255,.9);
+    color: #e73578;
+    font-weight: 700;
+    box-shadow: 0 8px 25px rgba(180, 54, 105, .18);
+    transition: .3s;
+}
+
+.music-btn:hover {
+    transform: translateY(-2px) scale(1.03);
+}
+
+/* ---------------- SCORE ---------------- */
+
+.score-box {
+    position: fixed;
+    top: 68px;
+    right: 18px;
+    z-index: 9998;
+    padding: 9px 15px;
+    border-radius: 30px;
+    background: rgba(255,255,255,.92);
+    color: #e73578;
+    font-weight: 700;
+    box-shadow: 0 8px 25px rgba(180, 54, 105, .15);
+}
+
+/* ---------------- INPUT ---------------- */
+
+#passwordInput {
+    width: 100%;
+    padding: 15px 18px;
+    border: 2px solid #ffd0e1;
+    outline: none;
+    border-radius: 18px;
+    background: #fffafd;
+    color: #9d315e;
+    text-align: center;
+    font-size: 18px;
+    letter-spacing: 6px;
+    margin: 10px 0 15px;
+    transition: .3s;
+}
+
+#passwordInput:focus {
+    border-color: var(--pink);
+    box-shadow: 0 0 0 5px rgba(255,79,145,.10);
+}
+
+.error-text {
+    color: #e93661;
+    font-size: 13px;
+    margin-top: 10px;
+}
+
+/* ---------------- BUTTON ---------------- */
+
+.cute-btn {
+    border: 0;
+    border-radius: 50px;
+    padding: 14px 25px;
+    margin-top: 22px;
+    background: linear-gradient(135deg, #ff4f91, #ff78ab);
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    box-shadow:
+        0 10px 25px rgba(255, 79, 145, .28),
+        inset 0 1px rgba(255,255,255,.4);
+    transition: .3s ease;
+}
+
+.cute-btn:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 15px 30px rgba(255,79,145,.35);
+}
+
+.cute-btn:active {
+    transform: scale(.96);
+}
+
+/* ---------------- RULES ---------------- */
+
+.rules {
+    text-align: left;
+    background: rgba(255, 236, 244, .65);
+    border-radius: 24px;
+    padding: 22px;
+}
+
+.rules p {
+    margin-bottom: 10px;
+    font-size: 15px;
+}
+
+.warning {
+    color: #e73578;
+    font-weight: 700;
+}
+
+/* ---------------- QUESTION ---------------- */
+
+.question-card {
+    width: min(750px, 96vw);
+}
+
+.question-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #b75c7e;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.progress {
+    width: 100%;
+    height: 8px;
+    border-radius: 20px;
+    background: #ffe2ec;
+    margin-top: 14px;
+    overflow: hidden;
+}
+
+#progressBar {
+    height: 100%;
+    width: 20%;
+    background: linear-gradient(90deg, #ff3e86, #ff91b8);
+    border-radius: 20px;
+    transition: width .5s;
+}
+
+.options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 20px;
+}
+
+.option {
+    width: 100%;
+    border: 2px solid #ffd5e4;
+    border-radius: 20px;
+    padding: 17px 15px;
+    background: rgba(255,255,255,.9);
+    color: #6d3b51;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+    transition: .3s;
+}
+
+.option:hover {
+    transform: translateY(-3px);
+    border-color: #ff72a5;
+    background: #fff0f6;
+}
+
+.option.correct {
+    color: white;
+    border-color: var(--green);
+    background: linear-gradient(135deg, #20b86b, #42d78b);
+    animation: correctPop .45s ease;
+}
+
+.option.wrong {
+    color: white;
+    border-color: var(--red);
+    background: linear-gradient(135deg, #ef476f, #ff6b8e);
+    animation: shake .45s ease;
+}
+
+.option.disabled {
+    pointer-events: none;
+}
+
+@keyframes correctPop {
+    0% { transform: scale(.95); }
+    60% { transform: scale(1.04); }
+    100% { transform: scale(1); }
+}
+
+@keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+}
+
+.answer-message {
+    min-height: 40px;
+    margin-top: 16px;
+    font-weight: 700;
+    font-size: 16px;
+}
+
+.answer-message.success {
+    color: #149b5b;
+}
+
+.answer-message.fail {
+    color: #e73561;
+}
+
+.next-question-btn {
+    margin-top: 8px;
+}
+
+/* ---------------- CELEBRATION ---------------- */
+
+.celebration-animation {
+    font-size: 40px;
+    animation: celebration 1.5s infinite alternate;
+}
+
+@keyframes celebration {
+    from {
+        transform: scale(1) rotate(-2deg);
+    }
+    to {
+        transform: scale(1.08) rotate(2deg);
+    }
+}
+
+.earned-points {
+    display: inline-block;
+    background: #e8fff2;
+    color: #13a25e;
+    padding: 9px 18px;
+    border-radius: 30px;
+    font-weight: 800;
+    font-size: 21px;
+}
+
+.current-score {
+    margin-top: 15px;
+}
+
+.cheat-note {
+    margin-top: 20px;
+    padding: 13px;
+    border-radius: 18px;
+    background: #fff3c7;
+    color: #806118;
+    font-size: 13px;
+}
+
+/* ---------------- SPECIAL ---------------- */
+
+.special-card {
+    border: 2px solid rgba(255,100,155,.18);
+}
+
+.special-text {
+    font-size: 21px;
+    margin: 20px 0;
+    color: #733d56;
+}
+
+.small-special {
+    font-size: 15px;
+    color: #a36a80;
+}
+
+/* ---------------- FINAL QUESTION ---------------- */
+
+.final-question-card {
+    border: 2px solid rgba(255, 70, 130, .18);
+}
+
+.final-badge {
+    display: inline-block;
+    background: linear-gradient(135deg,#ff4f91,#c65cff);
+    color: white;
+    padding: 9px 17px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* ---------------- CRYING RAIN ---------------- */
+
+.crying-rain {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 99999;
+    overflow: hidden;
+}
+
+.cry {
+    position: absolute;
+    top: -50px;
+    animation: cryFall linear forwards;
+}
+
+@keyframes cryFall {
+    0% {
+        transform: translateY(-50px) rotate(0);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: .2;
+    }
+}
+
+/* ---------------- GIFT ---------------- */
+
+.gift-card {
+    overflow: visible;
+}
+
+.gift-box {
+    width: 190px;
+    height: 160px;
+    margin: 45px auto 15px;
+    position: relative;
+    cursor: pointer;
+    transition: .5s;
+    filter: drop-shadow(0 18px 20px rgba(180,54,105,.2));
+}
+
+.gift-box:hover {
+    transform: translateY(-8px) scale(1.05);
+}
+
+.gift-body {
+    position: absolute;
+    left: 10px;
+    bottom: 0;
+    width: 170px;
+    height: 120px;
+    border-radius: 10px;
+    background: linear-gradient(135deg,#ff5d99,#e62f74);
+}
+
+.gift-lid {
+    position: absolute;
+    z-index: 3;
+    left: 0;
+    top: 25px;
+    width: 190px;
+    height: 38px;
+    border-radius: 9px;
+    background: linear-gradient(135deg,#ff83b2,#ed3f80);
+    transition: .7s;
+}
+
+.gift-box.open .gift-lid {
+    transform: translateY(-75px) rotate(-7deg);
+}
+
+.gift-ribbon-v {
+    position: absolute;
+    z-index: 4;
+    left: 77px;
+    bottom: 0;
+    width: 36px;
+    height: 120px;
+    background: #ffd34e;
+}
+
+.gift-ribbon-h {
+    position: absolute;
+    z-index: 5;
+    left: 0;
+    top: 42px;
+    width: 190px;
+    height: 22px;
+    background: #ffd34e;
+}
+
+.gift-bow {
+    position: absolute;
+    z-index: 8;
+    top: -2px;
+    left: 70px;
+    font-size: 55px;
+}
+
+.gift-hint {
+    font-size: 13px;
+    color: #9b6076;
+}
+
+#giftMessage {
+    margin-top: 25px;
+    color: #d93273;
+    font-weight: 700;
+}
+
+/* ---------------- LETTER ---------------- */
+
+.letter-page {
+    max-width: 900px;
+    padding: 25px;
+}
+
+.two-photo-frame {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 22px;
+    margin-bottom: 30px;
+}
+
+.single-photo {
+    width: 45%;
+    padding: 9px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 12px 30px rgba(110,50,80,.18);
+    border: 5px solid #fff;
+}
+
+.single-photo img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    display: block;
+    border-radius: 4px;
+}
+
+.tilted-left {
+    transform: rotate(-2.5deg);
+}
+
+.tilted-right {
+    transform: rotate(2.5deg);
+}
+
+.letter-frame,
+.train-note-frame {
+    background:
+        linear-gradient(white, white) padding-box,
+        linear-gradient(135deg, #ff78aa, #e7b5ff) border-box;
+    border: 3px solid transparent;
+    border-radius: 25px;
+    padding: 28px 25px;
+    text-align: left;
+}
+
+.letter-frame h2 {
+    text-align: center;
+}
+
+.flower {
+    text-align: center;
+    font-size: 35px;
+}
+
+.animated-letter-text {
+    color: #6a4053;
+    font-size: 15px;
+    line-height: 2;
+}
+
+.word {
+    display: inline-block;
+    opacity: 0;
+    transform: translateX(-12px);
+    animation: wordAppear .35s ease forwards;
+}
+
+@keyframes wordAppear {
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* ---------------- TRAIN ---------------- */
+
+.train-page {
+    width: min(1100px, 96vw);
+    max-width: 1100px;
+    padding: 30px 15px;
+}
+
+.train-subtitle {
+    margin-bottom: 25px;
+}
+
+.train-window {
+    width: 100%;
+    height: 300px;
+    overflow: hidden;
+    border-radius: 25px;
+    background:
+        linear-gradient(180deg,#dff4ff,#fff);
+    border: 7px solid #fff;
+    box-shadow:
+        inset 0 0 0 3px #ffb1cc,
+        0 15px 40px rgba(100,80,100,.15);
+    position: relative;
+}
+
+.photo-train {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: max-content;
+    transform: translateX(-100%);
+    animation: trainMove 35s linear infinite;
+    animation-play-state: paused;
+}
+
+.photo-train.running {
+    animation-play-state: running;
+}
+
+.train-photo {
+    height: 260px;
+    width: auto;
+    min-width: 230px;
+    max-width: 300px;
+    padding: 8px;
+    background: white;
+    border: 4px solid #ff91b8;
+    border-radius: 13px;
+    box-shadow: 0 10px 22px rgba(100,60,90,.2);
+    flex-shrink: 0;
+}
+
+.train-photo img {
+    display: block;
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+@keyframes trainMove {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(calc(100vw));
+    }
+}
+
+.train-note-frame {
+    margin-top: 28px;
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* ---------------- FINAL ---------------- */
+
+.final-card {
+    padding: 50px 30px;
+}
+
+.thank-you-text {
+    font-size: 22px;
+    color: #d93573;
+    font-weight: 600;
+    margin: 25px 0;
+}
+
+.respect-text {
+    color: #795367;
+}
+
+.heart-line {
+    margin-top: 25px;
+    font-size: 27px;
+    letter-spacing: 7px;
+}
+
+/* ---------------- HEART RAIN ---------------- */
+
+.rain-heart {
+    position: fixed;
+    top: -40px;
+    z-index: 99999;
+    pointer-events: none;
+    animation: heartRain linear forwards;
+}
+
+@keyframes heartRain {
+    from {
+        transform: translateY(-50px) rotate(0deg);
+        opacity: 1;
+    }
+    to {
+        transform: translateY(110vh) rotate(540deg);
+        opacity: 0;
+    }
+}
+
+/* ---------------- MOBILE ---------------- */
+
+@media (max-width: 700px) {
+
+    .slide {
+        padding: 85px 12px 25px;
+    }
+
+    .card,
+    .question-card,
+    .letter-page,
+    .train-page {
+        padding: 28px 17px;
+        border-radius: 27px;
+    }
+
+    .options {
+        grid-template-columns: 1fr;
+    }
+
+    .two-photo-frame {
+        gap: 10px;
+    }
+
+    .single-photo {
+        width: 50%;
+        padding: 5px;
+        border-width: 3px;
+    }
+
+    .train-window {
+        height: 245px;
+    }
+
+    .train-photo {
+        height: 210px;
+        min-width: 185px;
+        max-width: 230px;
+        padding: 6px;
+    }
+
+    .animated-letter-text {
+        font-size: 14px;
+        line-height: 1.9;
+    }
+
+    .music-btn {
+        top: 12px;
+        right: 10px;
+        font-size: 12px;
+        padding: 9px 12px;
+    }
+
+    .score-box {
+        top: 58px;
+        right: 10px;
+        font-size: 12px;
+    }
+
+    h1 {
+        font-size: 34px;
+    }
+
+    .special-text {
+        font-size: 18px;
+    }
+}
+
+/* Small phones */
+
+@media (max-width: 380px) {
+
+    .two-photo-frame {
+        gap: 5px;
+    }
+
+    .single-photo {
+        width: 50%;
+    }
+
+    .question-card {
+        padding: 22px 13px;
+    }
+
+    .option {
+        padding: 14px 12px;
+        font-size: 14px;
+    }
+}
+  </style>
+
+  
+</head>
+<body>
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Princess Tuba 💗</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Background -->
+    <div class="background-hearts"></div>
+
+    <!-- MUSIC -->
+    <audio
+        id="bgMusic"
+        src="https://mp3tourl.com/audio/1787023912580-e8778416-59db-44ab-b65b-22392829e3ba.mp3"
+        loop>
+    </audio>
+
+    <!-- MUSIC BUTTON -->
+    <button id="musicToggle" class="music-btn">🔇 Music OFF</button>
+
+    <!-- SCORE -->
+    <div id="scoreBox" class="score-box hidden">
+        💗 Score: <span id="score">0</span>
+    </div>
+
+    <main id="game">
+
+        <!-- ================= PASSWORD ================= -->
+        <section class="slide active" id="passwordSlide">
+
+            <div class="card password-card">
+
+                <div class="floating-heart">💗</div>
+
+                <div class="cute-crown">👑</div>
+
+                <h1>Something Special ✨</h1>
+
+                <p class="small-text">
+                    Sirf ek special Princess ke liye banaya gaya hai... 🌸
+                </p>
+
+                <p class="for-name">
+                    For <strong>Tuba Ji</strong> 💕
+                </p>
+
+                <input
+                    type="password"
+                    id="passwordInput"
+                    maxlength="4"
+                    placeholder="Enter Secret Password 🔐">
+
+                <button class="cute-btn" id="unlockBtn">
+                    Unlock My Little Surprise 💝
+                </button>
+
+                <p id="passwordError" class="error-text"></p>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= WELCOME ================= -->
+        <section class="slide" id="welcomeSlide">
+
+            <div class="card">
+
+                <div class="big-emoji">🌸👑🌸</div>
+
+                <h1>Welcome, Princess Tuba 💗</h1>
+
+                <p class="welcome-note">
+                    Aapke liye ek chhota sa cute game...
+                    jiska ending shayad thoda special ho. 🥹💞
+                </p>
+
+                <p class="mini-note">
+                    Please thoda sa patiently kheliye, Tuba Ma'am. 🌷
+                </p>
+
+                <button class="cute-btn" id="startGameBtn">
+                    Start Game 💖
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= GAME DETAILS ================= -->
+        <section class="slide" id="detailsSlide">
+
+            <div class="card">
+
+                <div class="big-emoji">🎮💗✨</div>
+
+                <h1>Game Rules, Princess 👑</h1>
+
+                <div class="rules">
+
+                    <p>🌸 Total <strong>5 questions</strong> hain.</p>
+
+                    <p>💯 Sahi answer = <strong>+100 points</strong></p>
+
+                    <p>🥲 Galat answer = <strong>-25 points</strong></p>
+
+                    <p>💖 Lives unlimited hain, isliye tension nahi.</p>
+
+                    <p>🔐 Final surprise unlock karne ke liye
+                        <strong>350 points</strong> chahiye.</p>
+
+                    <p>👀 Dhyan se answer dijiye...</p>
+
+                    <p class="warning">
+                        Kyunki final surprise tak pahunchne ke liye
+                        thoda sambhal kar khelna hoga. 😌💞
+                    </p>
+
+                </div>
+
+                <button class="cute-btn" id="goToQuestions">
+                    Okay Ma'am, Let's Go 💕
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= QUESTION SLIDE ================= -->
+        <section class="slide question-slide" id="questionSlide">
+
+            <div class="question-card">
+
+                <div class="question-top">
+                    <span id="questionNumber">Question 1 / 5</span>
+                    <span id="liveScore">💗 0</span>
+                </div>
+
+                <div class="progress">
+                    <div id="progressBar"></div>
+                </div>
+
+                <h2 id="questionText"></h2>
+
+                <div id="optionsContainer" class="options"></div>
+
+                <div id="answerMessage" class="answer-message"></div>
+
+                <button
+                    class="cute-btn next-question-btn hidden"
+                    id="questionNextBtn">
+                    Next 💞
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= CHEER SLIDE ================= -->
+        <section class="slide" id="cheerSlide">
+
+            <div class="card celebration-card">
+
+                <div class="celebration-animation">
+                    🎉💗✨🥳💞🌸
+                </div>
+
+                <h1 id="cheerTitle">Yayyy Princess! 🥳</h1>
+
+                <p id="cheerText">
+                    Answer bilkul correct tha! 💕
+                </p>
+
+                <div class="earned-points">
+                    +100 💗
+                </div>
+
+                <p class="current-score">
+                    Aapka score:
+                    <strong id="cheerScore">100</strong>
+                </p>
+
+                <p class="cheat-note">
+                    👀 Itna perfect answer...
+                    cheat sheet toh kahin nahi thi na, Tuba Ma'am? 😌😂💗
+                </p>
+
+                <button class="cute-btn" id="cheerNextBtn">
+                    Next 💖
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= PRE FINAL SPECIAL ================= -->
+        <section class="slide" id="preFinalSlide">
+
+            <div class="card special-card">
+
+                <div class="big-emoji">🥹🌸💗</div>
+
+                <h1>Ek Chhoti Si Baat...</h1>
+
+                <p class="special-text">
+                    Tuba Ji...
+                </p>
+
+                <p class="special-text">
+                    Mujhe is question ka answer pata hai...
+                    <br>
+                    lekin ek aur baar ki ummid hai. 🥲💞
+                </p>
+
+                <p class="special-text small-special">
+                    Shayad agla question thoda sa...
+                    interesting ho. 👀❤️
+                </p>
+
+                <button class="cute-btn" id="finalQuestionBtn">
+                    Ek Aur Chance? 🥺💗
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= FINAL QUESTION ================= -->
+        <section class="slide question-slide" id="finalQuestionSlide">
+
+            <div class="question-card final-question-card">
+
+                <div class="final-badge">
+                    💗 THE FINAL QUESTION 💗
+                </div>
+
+                <div class="question-top">
+                    <span>Question 5 / 5</span>
+                    <span id="finalScore">💗 400</span>
+                </div>
+
+                <h2>
+                    Do you love me? 👀❤️
+                </h2>
+
+                <div id="finalOptions" class="options">
+
+                    <button class="option final-option" data-answer="A">
+                        A) Yes ❤️
+                    </button>
+
+                    <button class="option final-option" data-answer="B">
+                        B) Maybe 👀
+                    </button>
+
+                    <button class="option final-option" data-answer="C">
+                        C) Probably yes 😗
+                    </button>
+
+                    <button class="option final-option" data-answer="D">
+                        D) Bilkul nahi 😭
+                    </button>
+
+                </div>
+
+                <div id="finalAnswerMessage" class="answer-message"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= FINAL RESULT ================= -->
+        <section class="slide" id="resultSlide">
+
+            <div class="card result-card">
+
+                <div class="crying-rain" id="cryingRain"></div>
+
+                <div class="big-emoji">😭💔🥲</div>
+
+                <h1>Aap jeet toh gaye 🥳</h1>
+
+                <p class="result-text">
+                    Lekin...
+                </p>
+
+                <p class="result-text big-question">
+                    kya mai itna bura? 🥲
+                </p>
+
+                <p class="result-small">
+                    Itna mushkil bhi nahi tha answer dena...
+                    😭💗
+                </p>
+
+                <button class="cute-btn" id="giftBtn">
+                    Ek Chhota Sa Gift 🎁
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= GIFT ================= -->
+        <section class="slide" id="giftSlide">
+
+            <div class="card gift-card">
+
+                <h1>For Princess Tuba 👑💗</h1>
+
+                <p>
+                    Aapne game complete kar liya...
+                    ab bas gift ko touch kijiye. 🎁✨
+                </p>
+
+                <div
+                    class="gift-box"
+                    id="giftBox"
+                    title="Open Gift">
+                    <div class="gift-lid"></div>
+                    <div class="gift-body"></div>
+                    <div class="gift-ribbon-v"></div>
+                    <div class="gift-ribbon-h"></div>
+                    <div class="gift-bow">🎀</div>
+                </div>
+
+                <p class="gift-hint">
+                    🎁 Gift open karne ke liye click kijiye
+                </p>
+
+                <div id="giftMessage"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= TWO PHOTOS + LETTER ================= -->
+        <section class="slide" id="letterSlide">
+
+            <div class="letter-page">
+
+                <div class="two-photo-frame">
+
+                    <div class="single-photo tilted-left">
+                        <img
+                            src="https://i.ibb.co/kgJ3kRVz/file-0000000031887207ac52a097503b9165.jpg"
+                            alt="Special Photo 1">
+                    </div>
+
+                    <div class="single-photo tilted-right">
+                        <img
+                            src="https://i.ibb.co/nNQS9Fkw/IMG-20260817-125802.jpg"
+                            alt="Special Photo 2">
+                    </div>
+
+                </div>
+
+                <div class="letter-frame">
+
+                    <div class="flower">🌸</div>
+
+                    <h2>For Tuba Ji 💗</h2>
+
+                    <div
+                        id="proposalText"
+                        class="animated-letter-text">
+                    </div>
+
+                </div>
+
+                <button class="cute-btn" id="oneMoreThingBtn">
+                    One more thing... 👀💞
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= 10 PHOTOS TRAIN ================= -->
+        <section class="slide" id="trainSlide">
+
+            <div class="train-page">
+
+                <h1>One More Thing... 💗</h1>
+
+                <p class="train-subtitle">
+                    Tuba Ma'am, kuch memories aapke liye... 🌸
+                </p>
+
+                <div class="train-window">
+
+                    <div id="photoTrain" class="photo-train">
+
+                        <div class="train-photo">
+                            <img src="https://i.ibb.co/wjywbtm/Snapchat-114563564.jpg" alt="Memory 1">
+                        </div>
+
+                        <div class="train-photo">
+                            <img src="https://i.ibb.co/WWLG7ZJD/IMG-20260817-125728.jpg" alt="Memory 2">
+                        </div>
+
+                        <div class="train-photo">
+                            <img src="https://i.ibb.co/0VYYSrWT/IMG-20260817-125912.jpg" alt="Memory 3">
+                        </div>
+
+                        <div class="train-photo">
+                            <img src="https://i.ibb.co/LXR4gJMb/IMG-20260817-125948.jpg" alt="Memory 4">
+                        </div>
+
+                        <div class="train-photo">
+                            <img src="https://i.ibb.co/QjnWzJ7B/IMG-20260603-183610.jpg" alt="Memory 5">
+                        </div>
+
+                        <div class="train-photo">
+                            <img src="https://i.ibb.co/tP4Bn6sr/IMG-20260817-212133.png" alt="Memory 6">
+                        </div>
+
+                        <div class="train-photo">
+                            <img src="https://i.ibb.co/yc2HHSFY/IMG-20260817-125902.jpg" alt="Memory 7">
+                        </div>
+
+                        <div class="train-photo">
+                            <img src="https://i.ibb.co/4nK3ZjqK/IMG-20260817-130020.jpg" alt="Memory 8">
+                        </div>
+
+                        <div class="train-photo">
+                            <img src="https://i.ibb.co/xSM6GnCv/IMG-20260817-125844.jpg" alt="Memory 9">
+                        </div>
+
+                        <div class="train-photo">
+                            <img src="https://i.ibb.co/Xf1S5F88/IMG-20260817-125634.jpg" alt="Memory 10">
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="train-note-frame">
+
+                    <div id="trainNote" class="animated-letter-text"></div>
+
+                </div>
+
+                <button class="cute-btn" id="thankYouBtn">
+                    Last Thing... 💗
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= END ================= -->
+        <section class="slide" id="endSlide">
+
+            <div class="card final-card">
+
+                <div class="big-emoji">
+                    🌸💗👑💗🌸
+                </div>
+
+                <h1>Thank You 💞</h1>
+
+                <p class="thank-you-text">
+                    Your... ab aap jo bhi mujhe maanti hain ☺️💗
+                </p>
+
+                <p class="respect-text">
+                    Bas itna kehna tha, Tuba Ji...
+                    aapki smile hamesha special rahe. 🌷
+                </p>
+
+                <div class="heart-line">
+                    💗 💞 🩷 ❤️ 💘
+                </div>
+
+                <button class="cute-btn" id="overBtn">
+                    Over 🌸
+                </button>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
+
+  <script>
+    /* =========================================================
+   FOR PRINCESS TUBA 💗
+   Main Game JavaScript
+========================================================= */
+
+
+/* ---------------- GAME DATA ---------------- */
+
+const questions = [
+    {
+        question: "Who is the prettiest girl in the universe 👀?",
+        options: [
+            "A) Cindrella 🙂",
+            "B) It's me 💕",
+            "C) Ema Watson 🙃",
+            "D) Ashwarya 😒"
+        ],
+        answer: "B",
+        correctMessage:
+            "Exactly! Itna obvious answer bhi koi miss karega kya, Princess? 😌💗",
+        wrongMessage:
+            "Nahi nahi Tuba Ma'am 😭 thoda aur sochiye... answer aapke saamne hi hai 👀💕"
+    },
+
+    {
+        question: "What do I probably notice first in you?",
+        options: [
+            "A) Your smile ☺️",
+            "B) Your eyes 👀",
+            "C) Your hair 😌",
+            "D) Everything about you 💕"
+        ],
+        answer: "D",
+        correctMessage:
+            "Bilkul! Tuba Ji ki ek cheez notice karna mushkil hai... sab kuch notice ho jata hai. 🥹❤️",
+        wrongMessage:
+            "Princess, sirf ek cheez? 😭 Aapko lagta hai itna simple hai?"
+    },
+
+    {
+        question: "What kind of conversations do you enjoy most? 😂",
+        options: [
+            "A) Random & funny 😂",
+            "B) Flirty talks 👀",
+            "C) Kyu batau 💕",
+            "D) Nothing 😒"
+        ],
+        answer: "C",
+        correctMessage:
+            "Hmmm... ye 'Kyu batau' wali Princess energy expected thi. 😂💗",
+        wrongMessage:
+            "Tuba Ma'am, privacy ka level thoda zyada nahi ho gaya? 😂🥲"
+    },
+
+    {
+        question: "If you liked someone, how would you want him to figure it out? 👀",
+        options: [
+            "A) Through my actions 🙂",
+            "B) Through my texts 😗",
+            "C) I'd tell him directly 🙃",
+            "D) Even if I like it, I will not accept it. 😒"
+        ],
+        answer: "D",
+        correctMessage:
+            "Ahaaa! Ye answer toh pehle se expected tha. 😌😂💗",
+        wrongMessage:
+            "Princess Tuba... answer thoda suspicious hai. 👀 Dubara try kijiye. 😂"
+    },
+
+    {
+        question: "THE FINAL QUESTION 😗 — Do you love me? 👀❤️",
+        options: [
+            "A) Yes ❤️",
+            "B) Maybe 👀",
+            "C) Probably yes 😗",
+            "D) Bilkul nahi 😭"
+        ],
+        answer: "D"
+    }
+];
+
+
+/* ---------------- STATE ---------------- */
+
+let currentQuestion = 0;
+let score = 0;
+let musicOn = false;
+let finalAnswered = false;
+
+
+/* ---------------- ELEMENTS ---------------- */
+
+const bgMusic = document.getElementById("bgMusic");
+const musicToggle = document.getElementById("musicToggle");
+
+const scoreBox = document.getElementById("scoreBox");
+const scoreElement = document.getElementById("score");
+
+const passwordInput = document.getElementById("passwordInput");
+const passwordError = document.getElementById("passwordError");
+
+const questionText = document.getElementById("questionText");
+const questionNumber = document.getElementById("questionNumber");
+const liveScore = document.getElementById("liveScore");
+const progressBar = document.getElementById("progressBar");
+
+const optionsContainer = document.getElementById("optionsContainer");
+const answerMessage = document.getElementById("answerMessage");
+const questionNextBtn = document.getElementById("questionNextBtn");
+
+const cheerScore = document.getElementById("cheerScore");
+
+const finalScore = document.getElementById("finalScore");
+const finalAnswerMessage = document.getElementById("finalAnswerMessage");
+
+const cryingRain = document.getElementById("cryingRain");
+
+const giftBox = document.getElementById("giftBox");
+const giftMessage = document.getElementById("giftMessage");
+
+const proposalText = document.getElementById("proposalText");
+const trainNote = document.getElementById("trainNote");
+
+const photoTrain = document.getElementById("photoTrain");
+
+
+/* =========================================================
+   SLIDE CONTROL
+========================================================= */
+
+function showSlide(id) {
+
+    document.querySelectorAll(".slide").forEach(slide => {
+        slide.classList.remove("active");
+    });
+
+    const target = document.getElementById(id);
+
+    if (target) {
+        target.classList.add("active");
+    }
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+
+/* =========================================================
+   PASSWORD
+========================================================= */
+
+document.getElementById("unlockBtn").addEventListener("click", unlockGame);
+
+passwordInput.addEventListener("keydown", function(event) {
+
+    if (event.key === "Enter") {
+        unlockGame();
+    }
+
+});
+
+
+function unlockGame() {
+
+    if (passwordInput.value === "1211") {
+
+        passwordError.textContent = "";
+
+        showSlide("welcomeSlide");
+
+    } else {
+
+        passwordError.textContent =
+            "Oops! Password thoda sa galat hai, Princess 😭💗";
+
+        passwordInput.value = "";
+
+        passwordInput.focus();
+
+    }
+
+}
+
+
+/* =========================================================
+   MUSIC
+========================================================= */
+
+musicToggle.addEventListener("click", async function() {
+
+    if (!musicOn) {
+
+        try {
+
+            await bgMusic.play();
+
+            musicOn = true;
+
+            musicToggle.textContent = "🎵 Music ON";
+
+        } catch (error) {
+
+            musicToggle.textContent = "🎵 Tap Again";
+
+        }
+
+    } else {
+
+        bgMusic.pause();
+
+        musicOn = false;
+
+        musicToggle.textContent = "🔇 Music OFF";
+
+    }
+
+});
+
+
+/* =========================================================
+   WELCOME -> HEART RAIN -> DETAILS
+========================================================= */
+
+document
+    .getElementById("startGameBtn")
+    .addEventListener("click", function() {
+
+        createHeartRain(65);
+
+        setTimeout(() => {
+
+            showSlide("detailsSlide");
+
+        }, 1000);
+
+    });
+
+
+/* =========================================================
+   DETAILS -> QUESTIONS
+========================================================= */
+
+document
+    .getElementById("goToQuestions")
+    .addEventListener("click", function() {
+
+        currentQuestion = 0;
+
+        loadQuestion();
+
+        showSlide("questionSlide");
+
+    });
+
+
+/* =========================================================
+   LOAD QUESTION
+========================================================= */
+
+function loadQuestion() {
+
+    const q = questions[currentQuestion];
+
+    questionNumber.textContent =
+        `Question ${currentQuestion + 1} / 5`;
+
+    liveScore.textContent = `💗 ${score}`;
+
+    progressBar.style.width =
+        `${((currentQuestion + 1) / 5) * 100}%`;
+
+    questionText.textContent = q.question;
+
+    optionsContainer.innerHTML = "";
+
+    answerMessage.textContent = "";
+    answerMessage.className = "answer-message";
+
+    questionNextBtn.classList.add("hidden");
+
+    q.options.forEach((optionText, index) => {
+
+        const button = document.createElement("button");
+
+        button.className = "option";
+
+        button.textContent = optionText;
+
+        button.dataset.answer =
+            String.fromCharCode(65 + index);
+
+        button.addEventListener("click", function() {
+
+            handleAnswer(button);
+
+        });
+
+        optionsContainer.appendChild(button);
+
+    });
+
+}
+
+
+/* =========================================================
+   HANDLE NORMAL QUESTION ANSWER
+========================================================= */
+
+function handleAnswer(selectedButton) {
+
+    const q = questions[currentQuestion];
+
+    const selectedAnswer =
+        selectedButton.dataset.answer;
+
+    const allOptions =
+        document.querySelectorAll("#optionsContainer .option");
+
+    /*
+        Galat answer
+    */
+
+    if (selectedAnswer !== q.answer) {
+
+        selectedButton.classList.add("wrong");
+
+        score -= 25;
+
+        updateScore();
+
+        answerMessage.className =
+            "answer-message fail";
+
+        answerMessage.innerHTML =
+            `❌ Try Again, Tuba Ji! <br>
+             <small>−25 points 🥲</small><br>
+             ${q.wrongMessage}`;
+
+        /*
+            Wrong option ko thodi der red rakhna,
+            phir dobara clickable banana.
+        */
+
+        setTimeout(() => {
+
+            selectedButton.classList.remove("wrong");
+
+        }, 800);
+
+        return;
+    }
+
+
+    /*
+        Sahi answer
+    */
+
+    selectedButton.classList.add("correct");
+
+    allOptions.forEach(option => {
+        option.classList.add("disabled");
+    });
+
+    score += 100;
+
+    updateScore();
+
+    answerMessage.className =
+        "answer-message success";
+
+    answerMessage.innerHTML =
+        `💚 Correct! +100 points 🎉<br>
+         ${q.correctMessage}`;
+
+    /*
+        Question 4 ke baad normal cheer nahi,
+        special pre-final slide aayega.
+    */
+
+    questionNextBtn.classList.remove("hidden");
+
+    if (currentQuestion === 3) {
+
+        questionNextBtn.textContent =
+            "Aage badhein, Princess? 🥹💗";
+
+    } else {
+
+        questionNextBtn.textContent =
+            "Next 💞";
+
+    }
+
+}
+
+
+/* =========================================================
+   QUESTION NEXT
+========================================================= */
+
+questionNextBtn.addEventListener("click", function() {
+
+    /*
+        Question 4 complete
+        -> Special slide
+    */
+
+    if (currentQuestion === 3) {
+
+        showSlide("preFinalSlide");
+
+        return;
+
+    }
+
+
+    /*
+        Baaki questions ke liye
+        -> Cheer slide
+    */
+
+    document.getElementById("cheerTitle").textContent =
+        "Yayyy Princess! 🥳💗";
+
+    document.getElementById("cheerText").textContent =
+        `Question ${currentQuestion + 1} bilkul correct! Aap toh game ko seriously le rahi hain. 😌💞`;
+
+    document.querySelector(".earned-points").textContent =
+        "+100 💗";
+
+    cheerScore.textContent = score;
+
+    showSlide("cheerSlide");
+
+});
+
+
+/* =========================================================
+   CHEER NEXT
+========================================================= */
+
+document
+    .getElementById("cheerNextBtn")
+    .addEventListener("click", function() {
+
+        currentQuestion++;
+
+        if (currentQuestion >= 4) {
+
+            showSlide("preFinalSlide");
+
+        } else {
+
+            loadQuestion();
+
+            showSlide("questionSlide");
+
+        }
+
+    });
+
+
+/* =========================================================
+   SPECIAL -> FINAL QUESTION
+========================================================= */
+
+document
+    .getElementById("finalQuestionBtn")
+    .addEventListener("click", function() {
+
+        finalScore.textContent =
+            `💗 ${score}`;
+
+        showSlide("finalQuestionSlide");
+
+    });
+
+
+/* =========================================================
+   FINAL QUESTION
+========================================================= */
+
+document.querySelectorAll(".final-option").forEach(button => {
+
+    button.addEventListener("click", function() {
+
+        if (finalAnswered) return;
+
+        const selectedAnswer =
+            button.dataset.answer;
+
+        /*
+            Correct answer is D.
+        */
+
+        if (selectedAnswer === "D") {
+
+            finalAnswered = true;
+
+            button.classList.add("correct");
+
+            document
+                .querySelectorAll(".final-option")
+                .forEach(option => {
+                    option.classList.add("disabled");
+                });
+
+            score += 100;
+
+            updateScore();
+
+            finalAnswerMessage.className =
+                "answer-message success";
+
+            finalAnswerMessage.innerHTML =
+                "💚 Correct! +100 points 🎉";
+
+            /*
+                Crying emoji rain
+            */
+
+            createCryingRain(100);
+
+            /*
+                Rain ke beech result slide
+            */
+
+            setTimeout(() => {
+
+                showSlide("resultSlide");
+
+            }, 1300);
+
+        }
+
+        /*
+            Agar D ke alawa koi option click hua
+        */
+
+        else {
+
+            button.classList.add("wrong");
+
+            score -= 25;
+
+            updateScore();
+
+            finalAnswerMessage.className =
+                "answer-message fail";
+
+            finalAnswerMessage.innerHTML =
+                `❌ Try Again, Princess! −25 points 🥲<br>
+                 Ek aur baar sochiye... 👀💗`;
+
+            setTimeout(() => {
+
+                button.classList.remove("wrong");
+
+            }, 800);
+
+        }
+
+    });
+
+});
+
+
+/* =========================================================
+   UPDATE SCORE
+========================================================= */
+
+function updateScore() {
+
+    /*
+        Score negative ho sakta hai,
+        lekin UI me clear dikhayenge.
+    */
+
+    scoreElement.textContent = score;
+
+    liveScore.textContent =
+        `💗 ${score}`;
+
+    finalScore.textContent =
+        `💗 ${score}`;
+
+    cheerScore.textContent =
+        score;
+
+}
+
+
+/* =========================================================
+   GIFT
+========================================================= */
+
+document
+    .getElementById("giftBtn")
+    .addEventListener("click", function() {
+
+        showSlide("giftSlide");
+
+        giftMessage.innerHTML = "";
+
+    });
+
+
+giftBox.addEventListener("click", function() {
+
+    giftBox.classList.add("open");
+
+    /*
+        350 points check
+    */
+
+    setTimeout(() => {
+
+        if (score >= 350) {
+
+            giftMessage.innerHTML = `
+                <div class="gift-success">
+                    🎉 Congratulations, Princess Tuba! 🎉
+                    <br><br>
+                    Aapne ${score} points earn kiye hain. 💗
+                    <br>
+                    Aap aage badh sakti hain. 🌸✨
+                    <br>
+                    <button class="cute-btn" id="openLetterBtn">
+                        Open My Little Letter 💌
+                    </button>
+                </div>
+            `;
+
+            document
+                .getElementById("openLetterBtn")
+                .addEventListener("click", openLetter);
+
+        } else {
+
+            giftMessage.innerHTML = `
+                <div>
+                    🥲 Ohh Tuba Ji...
+                    <br><br>
+                    Aapke paas <strong>${score}</strong> points hain,
+                    lekin surprise unlock karne ke liye
+                    <strong>350 points</strong> chahiye. 💗
+                    <br><br>
+                    Koi baat nahi...
+                    ek aur attempt toh banta hai. 🌸
+                    <br>
+                    <button class="cute-btn" id="restartBtn">
+                        Restart Game 💞
+                    </button>
+                </div>
+            `;
+
+            document
+                .getElementById("restartBtn")
+                .addEventListener("click", restartGame);
+
+        }
+
+    }, 700);
+
+});
+
+
+/* =========================================================
+   OPEN LETTER
+========================================================= */
+
+function openLetter() {
+
+    showSlide("letterSlide");
+
+    /*
+        Proposal text ko word by word
+        animate karna.
+    */
+
+    const text = `
+        Hey… my  favourite  person 💗🌸
+
+        Your  smile  and  talking  to  you  somehow  make  my  day  a little  more  special. 🥹❤️
+
+        I  don't  know  when  you  became  more  than  just  a  crush  and  someone  truly  special  to  me. 🌷
+
+        Whenever  I  talk  to  you,  I  feel  a  kind  of  happiness  that's  hard  to  explain. ✨
+
+        So  today,  I'm  finally  gathering  the  courage  to  say  what's  in  my  heart… 🫶🏻
+
+        Would  you  give  me  a  chance  to  be  one  of  the  reasons  behind  your  smile? 💗🌸
+
+        Whatever  your  answer  is,  I'll  respect  it  from  my  heart. ❤️
+    `;
+
+    createWordAnimation(proposalText, text, 0.08);
+
+}
+
+
+/* =========================================================
+   ONE MORE THING
+========================================================= */
+
+document
+    .getElementById("oneMoreThingBtn")
+    .addEventListener("click", function() {
+
+        showSlide("trainSlide");
+
+        /*
+            Train animation start
+            note turant nahi,
+            2 seconds baad.
+        */
+
+        photoTrain.classList.remove("running");
+
+        trainNote.innerHTML = "";
+
+        setTimeout(() => {
+
+            photoTrain.classList.add("running");
+
+        }, 2000);
+
+
+        /*
+            Note ko 2 sec baad start karna.
+        */
+
+        setTimeout(() => {
+
+            const text = `
+                💞 I don't know whether we will ever meet or not 🙃,
+                but if I try, I will try until I get tired. 😄
+                Then in the meantime, you can talk to me as rudely as you want
+                or do anything else. 😁💞
+
+                Isiliye shayad hi kabhi aapka pichha chhodu mai 😁😁
+            `;
+
+            createWordAnimation(trainNote, text, 0.07);
+
+        }, 2000);
+
+    });
+
+
+/* =========================================================
+   THANK YOU
+========================================================= */
+
+document
+    .getElementById("thankYouBtn")
+    .addEventListener("click", function() {
+
+        showSlide("endSlide");
+
+    });
+
+
+/* =========================================================
+   OVER
+========================================================= */
+
+document
+    .getElementById("overBtn")
+    .addEventListener("click", function() {
+
+        /*
+            Game end.
+        */
+
+        document.body.innerHTML = `
+            <div class="game-over">
+                <div class="game-over-card">
+                    <div class="big-end">💗🌸👑🌸💗</div>
+                    <h1>Thank You, Tuba Ji ☺️</h1>
+                    <p>
+                        This little game was made with a lot of respect
+                        and a little bit of courage. 💞
+                    </p>
+                    <div class="end-hearts">
+                        💖 💝 💞 🩷 ❤️ 💘
+                    </div>
+                    <p class="end-small">
+                        The End 🌸
+                    </p>
+                </div>
+            </div>
+        `;
+
+    });
+
+
+/* =========================================================
+   WORD BY WORD ANIMATION
+========================================================= */
+
+function createWordAnimation(element, text, speed) {
+
+    element.innerHTML = "";
+
+    /*
+        Newlines ko paragraph spacing me convert karne ke liye
+        text ko lines me split kar rahe hain.
+    */
+
+    const lines = text.trim().split(/\n+/);
+
+    let wordIndex = 0;
+
+    lines.forEach((line, lineIndex) => {
+
+        const lineDiv = document.createElement("div");
+
+        lineDiv.className = "animated-line";
+
+        const words = line.trim().split(/\s+/);
+
+        words.forEach(word => {
+
+            const span = document.createElement("span");
+
+            span.className = "word";
+
+            span.textContent = word + "\u00A0 ";
+
+            span.style.animationDelay =
+                `${wordIndex * speed}s`;
+
+            lineDiv.appendChild(span);
+
+            wordIndex++;
+
+        });
+
+        element.appendChild(lineDiv);
+
+    });
+
+}
+
+
+/* =========================================================
+   HEART RAIN
+========================================================= */
+
+function createHeartRain(amount = 50) {
+
+    const hearts = [
+        "💖",
+        "💝",
+        "💞",
+        "🩷",
+        "❤️",
+        "💘",
+        "💕",
+        "🌸"
+    ];
+
+    for (let i = 0; i < amount; i++) {
+
+        const heart =
+            document.createElement("div");
+
+        heart.className = "rain-heart";
+
+        heart.textContent =
+            hearts[Math.floor(Math.random() * hearts.length)];
+
+        heart.style.left =
+            Math.random() * 100 + "vw";
+
+        heart.style.fontSize =
+            (16 + Math.random() * 25) + "px";
+
+        heart.style.animationDuration =
+            (2 + Math.random() * 2) + "s";
+
+        heart.style.animationDelay =
+            Math.random() * 1 + "s";
+
+        document.body.appendChild(heart);
+
+        setTimeout(() => {
+
+            heart.remove();
+
+        }, 4500);
+
+    }
+
+}
+
+
+/* =========================================================
+   CRYING RAIN
+========================================================= */
+
+function createCryingRain(amount = 80) {
+
+    const emojis = [
+        "😭",
+        "🥲",
+        "😭",
+        "🥺",
+        "💔",
+        "😭",
+        "🥲"
+    ];
+
+    for (let i = 0; i < amount; i++) {
+
+        const cry =
+            document.createElement("div");
+
+        cry.className = "cry";
+
+        cry.textContent =
+            emojis[Math.floor(Math.random() * emojis.length)];
+
+        cry.style.left =
+            Math.random() * 100 + "vw";
+
+        cry.style.fontSize =
+            (18 + Math.random() * 28) + "px";
+
+        cry.style.animationDuration =
+            (2 + Math.random() * 2.5) + "s";
+
+        cry.style.animationDelay =
+            Math.random() * 1.2 + "s";
+
+        cryingRain.appendChild(cry);
+
+        setTimeout(() => {
+
+            cry.remove();
+
+        }, 5000);
+
+    }
+
+}
+
+
+/* =========================================================
+   RESTART GAME
+========================================================= */
+
+function restartGame() {
+
+    currentQuestion = 0;
+    score = 0;
+    finalAnswered = false;
+
+    updateScore();
+
+    giftBox.classList.remove("open");
+
+    passwordInput.value = "";
+
+    showSlide("welcomeSlide");
+
+}
+
+
+/* =========================================================
+   PRELOAD IMAGES
+========================================================= */
+
+const allImages = [
+    "https://i.ibb.co/kgJ3kRVz/file-0000000031887207ac52a097503b9165.jpg",
+    "https://i.ibb.co/nNQS9Fkw/IMG-20260817-125802.jpg",
+
+    "https://i.ibb.co/wjywbtm/Snapchat-114563564.jpg",
+    "https://i.ibb.co/WWLG7ZJD/IMG-20260817-125728.jpg",
+    "https://i.ibb.co/0VYYSrWT/IMG-20260817-125912.jpg",
+    "https://i.ibb.co/LXR4gJMb/IMG-20260817-125948.jpg",
+    "https://i.ibb.co/QjnWzJ7B/IMG-20260603-183610.jpg",
+    "https://i.ibb.co/tP4Bn6sr/IMG-20260817-212133.png",
+    "https://i.ibb.co/yc2HHSFY/IMG-20260817-125902.jpg",
+    "https://i.ibb.co/4nK3ZjqK/IMG-20260817-130020.jpg",
+    "https://i.ibb.co/xSM6GnCv/IMG-20260817-125844.jpg",
+    "https://i.ibb.co/Xf1S5F88/IMG-20260817-125634.jpg"
+];
+
+allImages.forEach(src => {
+
+    const img = new Image();
+
+    img.src = src;
+
+});
+
+
+/* =========================================================
+   INITIAL STATE
+========================================================= */
+
+showSlide("passwordSlide");
+updateScore();
+  </script>
+</body>
+</html>
